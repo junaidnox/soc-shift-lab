@@ -1,0 +1,5 @@
+ticket,priority,status,asset,finding,owner,evidence,next_step
+SOC-001,P1,Open,web-01,File change followed by ACCEPT traffic matching 203.0.113.44,Incident lead,W-1797842820.001 / V-1 / MISP-801,"Preserve records, verify the change ticket and review process and application logs. Escalate for investigation. Timing alone does not establish compromise."
+SOC-002,P2,Open,api-02,"Agent health: disconnected, last heartbeat 28 min ago",Endpoint team,agents.json / api-02,Verify the agent and log delivery. Record the blind interval and confirm recovery with fresh telemetry.
+SOC-003,P2,Open,kali-01,"Rule 100101 (level 8): Training alert: Metasploit label in software inventory, execution unverified",SOC analyst,W-1797841500.001,Check scope and approval with the owner. Verify activity from independent endpoint records.
+SOC-004,P3,Open,api-02,BLOCKED traffic matching 203.0.113.44,SOC analyst,F-1 / MISP-801,Verify the control and look for later accepted flows. This record alone shows no successful access.

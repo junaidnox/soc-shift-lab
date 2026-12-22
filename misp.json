@@ -1,0 +1,12 @@
+{
+  "Event": {
+    "id": "42",
+    "info": "Training indicators from documentation-only address space",
+    "Attribute": [
+      {"id":"801","type":"ip-dst","value":"203.0.113.44","to_ids":true,"deleted":false},
+      {"id":"802","type":"ip-dst","value":"192.0.2.15","to_ids":false,"deleted":false},
+      {"id":"803","type":"ip-src","value":"198.51.100.74","to_ids":true,"deleted":true},
+      {"id":"804","type":"ip-src","value":"192.0.2.16","to_ids":true,"deleted":false}
+    ]
+  }
+}

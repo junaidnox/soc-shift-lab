@@ -1,0 +1,1 @@
+{"firewall_name":"lab-egress","availability_zone":"eu-west-1a","event_timestamp":"1797842880","event":{"timestamp":"2026-12-21T08:48:00.000000+0000","event_type":"alert","src_ip":"10.20.1.20","src_port":49800,"dest_ip":"203.0.113.44","dest_port":443,"proto":"TCP","alert":{"action":"blocked","signature_id":10001,"signature":"Exercise destination watchlist"}}}

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 282" width="990" height="282" role="img">
+<title>24-hour SOC shift summary and open ticket queue by priority</title>
+<rect width="990" height="282" rx="16" fill="#102534"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" fill="#f2f8fb">
+<text x="32" y="39" text-anchor="start" font-size="18" font-weight="700" fill="#80ebca">SOC  /  SHIFT HANDOVER</text>
+<text x="957" y="39" text-anchor="end" font-size="16" font-weight="400" fill="#b9cfde">2026-12-21T09:00:00Z   /   24 H</text>
+<path d="M32 59H958" stroke="#405967"/>
+<text x="32" y="121" text-anchor="start" font-size="43" font-weight="700" fill="#f2f8fb">8</text>
+<text x="32" y="151" text-anchor="start" font-size="18" font-weight="400" fill="#c0d6df">Records reviewed</text>
+<text x="266" y="121" text-anchor="start" font-size="43" font-weight="700" fill="#f2f8fb">2</text>
+<text x="266" y="151" text-anchor="start" font-size="18" font-weight="400" fill="#c0d6df">IOC matches</text>
+<text x="499" y="121" text-anchor="start" font-size="43" font-weight="700" fill="#f2f8fb">3/4</text>
+<text x="499" y="151" text-anchor="start" font-size="18" font-weight="400" fill="#c0d6df">Agents healthy</text>
+<text x="733" y="121" text-anchor="start" font-size="43" font-weight="700" fill="#f2f8fb">4</text>
+<text x="733" y="151" text-anchor="start" font-size="18" font-weight="400" fill="#c0d6df">Open tickets</text>
+<rect x="32.00" y="183" width="231.50" height="13" fill="#ff967e"/>
+<text x="32" y="235" text-anchor="start" font-size="18" font-weight="700" fill="#ff967e">P1   Escalate   1</text>
+<rect x="263.50" y="183" width="463.00" height="13" fill="#f1cf74"/>
+<text x="347" y="235" text-anchor="start" font-size="18" font-weight="700" fill="#f1cf74">P2   Investigate   2</text>
+<rect x="726.50" y="183" width="231.50" height="13" fill="#80decb"/>
+<text x="662" y="235" text-anchor="start" font-size="18" font-weight="700" fill="#80decb">P3   Review   1</text>
+</g>
+</svg>

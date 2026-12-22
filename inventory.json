@@ -1,0 +1,10 @@
+{
+  "dataset": "Synthetic training exercise",
+  "as_of": "2026-12-21T09:00:00Z",
+  "assets": [
+    {"id":"001", "name":"web-01",  "ip":"10.20.1.10", "interface":"eni-00000000000000001", "system":"Ubuntu on EC2"},
+    {"id":"002", "name":"api-02",  "ip":"10.20.1.20", "interface":"eni-00000000000000002", "system":"Ubuntu on EC2"},
+    {"id":"003", "name":"kali-01", "ip":"10.20.2.10", "system":"Kali Linux training workstation"},
+    {"id":"004", "name":"win-01",  "ip":"10.20.2.20", "system":"Windows training workstation"}
+  ]
+}

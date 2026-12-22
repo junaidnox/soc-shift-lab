@@ -1,0 +1,177 @@
+{
+  "dataset": "Synthetic training exercise",
+  "as_of": "2026-12-21T09:00:00Z",
+  "duplicates": 1,
+  "health": {
+    "web-01": "healthy",
+    "api-02": "disconnected, last heartbeat 28 min ago",
+    "kali-01": "healthy",
+    "win-01": "healthy"
+  },
+  "windows": {
+    "1d": {
+      "records": 8,
+      "wazuh": 3,
+      "firewall": 1,
+      "vpc": 4,
+      "matches": 2
+    },
+    "7d": {
+      "records": 9,
+      "wazuh": 4,
+      "firewall": 1,
+      "vpc": 4,
+      "matches": 2
+    },
+    "30d": {
+      "records": 10,
+      "wazuh": 5,
+      "firewall": 1,
+      "vpc": 4,
+      "matches": 2
+    }
+  },
+  "cases": [
+    {
+      "priority": "P1",
+      "asset": "web-01",
+      "finding": "File change followed by ACCEPT traffic matching 203.0.113.44",
+      "evidence": [
+        "W-1797842820.001",
+        "V-1",
+        "MISP-801"
+      ],
+      "owner": "Incident lead",
+      "next_step": "Preserve records, verify the change ticket and review process and application logs. Escalate for investigation. Timing alone does not establish compromise.",
+      "ticket": "SOC-001",
+      "status": "Open"
+    },
+    {
+      "priority": "P2",
+      "asset": "api-02",
+      "finding": "Agent health: disconnected, last heartbeat 28 min ago",
+      "evidence": [
+        "agents.json / api-02"
+      ],
+      "owner": "Endpoint team",
+      "next_step": "Verify the agent and log delivery. Record the blind interval and confirm recovery with fresh telemetry.",
+      "ticket": "SOC-002",
+      "status": "Open"
+    },
+    {
+      "priority": "P2",
+      "asset": "kali-01",
+      "finding": "Rule 100101 (level 8): Training alert: Metasploit label in software inventory, execution unverified",
+      "evidence": [
+        "W-1797841500.001"
+      ],
+      "owner": "SOC analyst",
+      "next_step": "Check scope and approval with the owner. Verify activity from independent endpoint records.",
+      "ticket": "SOC-003",
+      "status": "Open"
+    },
+    {
+      "priority": "P3",
+      "asset": "api-02",
+      "finding": "BLOCKED traffic matching 203.0.113.44",
+      "evidence": [
+        "F-1",
+        "MISP-801"
+      ],
+      "owner": "SOC analyst",
+      "next_step": "Verify the control and look for later accepted flows. This record alone shows no successful access.",
+      "ticket": "SOC-004",
+      "status": "Open"
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-12-21T08:10:00Z",
+      "host": "kali-01",
+      "ref": "W-1797840600.001",
+      "source": "Wazuh",
+      "detail": "Rule 100102 (level 3): Training inventory sync completed",
+      "kind": "context",
+      "peer": "",
+      "action": "",
+      "intel": ""
+    },
+    {
+      "time": "2026-12-21T08:25:00Z",
+      "host": "kali-01",
+      "ref": "W-1797841500.001",
+      "source": "Wazuh",
+      "detail": "Rule 100101 (level 8): Training alert: Metasploit label in software inventory, execution unverified",
+      "kind": "alert",
+      "peer": "",
+      "action": "",
+      "intel": ""
+    },
+    {
+      "time": "2026-12-21T08:42:06Z",
+      "host": "api-02",
+      "ref": "V-3",
+      "source": "VPC",
+      "detail": "REJECT 10.20.1.20 to 192.0.2.16 | dst port 443, eni-00000000000000002",
+      "kind": "network",
+      "peer": "192.0.2.16",
+      "action": "REJECT",
+      "intel": ""
+    },
+    {
+      "time": "2026-12-21T08:47:00Z",
+      "host": "web-01",
+      "ref": "W-1797842820.001",
+      "source": "Wazuh",
+      "detail": "Rule 550 (level 7): Integrity checksum changed | /opt/lab/config/app.conf",
+      "kind": "fim",
+      "peer": "",
+      "action": "",
+      "intel": ""
+    },
+    {
+      "time": "2026-12-21T08:48:00Z",
+      "host": "api-02",
+      "ref": "F-1",
+      "source": "Firewall",
+      "detail": "BLOCKED 10.20.1.20 to 203.0.113.44 | lab-egress, signature 10001 | MISP ip-dst attribute 801",
+      "kind": "network",
+      "peer": "203.0.113.44",
+      "action": "BLOCKED",
+      "intel": "801"
+    },
+    {
+      "time": "2026-12-21T08:49:20Z",
+      "host": "web-01",
+      "ref": "V-1",
+      "source": "VPC",
+      "detail": "ACCEPT 10.20.1.10 to 203.0.113.44 | dst port 443, eni-00000000000000001 | MISP ip-dst attribute 801",
+      "kind": "network",
+      "peer": "203.0.113.44",
+      "action": "ACCEPT",
+      "intel": "801"
+    },
+    {
+      "time": "2026-12-21T08:51:02Z",
+      "host": "web-01",
+      "ref": "V-2",
+      "source": "VPC",
+      "detail": "ACCEPT 10.20.1.10 to 192.0.2.15 | dst port 443, eni-00000000000000001",
+      "kind": "network",
+      "peer": "192.0.2.15",
+      "action": "ACCEPT",
+      "intel": ""
+    },
+    {
+      "time": "2026-12-21T08:54:01Z",
+      "host": "web-01",
+      "ref": "V-4",
+      "source": "VPC",
+      "detail": "ACCEPT 10.20.1.10 to 198.51.100.74 | dst port 443, eni-00000000000000001",
+      "kind": "network",
+      "peer": "198.51.100.74",
+      "action": "ACCEPT",
+      "intel": ""
+    }
+  ]
+}
