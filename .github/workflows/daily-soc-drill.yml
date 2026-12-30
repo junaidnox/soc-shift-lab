@@ -1,0 +1,120 @@
+name: Daily SOC drill
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 09:23 and 18:23 in Pakistan. The second run recovers a missed publication.
+    - cron: '23 4,13 * * *'
+
+permissions: {}
+concurrency:
+  group: daily-soc-drill
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Karachi
+  LAST_DAY: '2027-12-30'
+
+jobs:
+  verify:
+    if: github.repository == 'junaidnox/soc-shift-lab' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      day: ${{ steps.clock.outputs.day }}
+      expired: ${{ steps.clock.outputs.expired }}
+      drill: ${{ steps.check.outputs.drill }}
+    steps:
+      - name: Check publication window
+        id: clock
+        shell: bash
+        run: |
+          day=$(date +%F)
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          if [[ "$day" > "$LAST_DAY" ]]; then
+            echo 'expired=yes' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        if: steps.clock.outputs.expired != 'yes'
+        with:
+          persist-credentials: false
+      - name: Test the replay and build one checked drill
+        id: check
+        if: steps.clock.outputs.expired != 'yes'
+        shell: bash
+        env:
+          DAY: ${{ steps.clock.outputs.day }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == schedule && -f DAILY-DRILL.md ]] &&
+             grep -Fxq "# SOC triage drill · $DAY" DAILY-DRILL.md; then
+            echo "Already published for $DAY." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 -m unittest -v
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            python3 - <<'PY'
+          from datetime import date, timedelta
+          from daily_drill import render, scenarios
+          import shift
+
+          data = shift.read_exports(shift.ROOT)
+          days = [date(2026, 12, 31) + timedelta(days=i) for i in range(365)]
+          counts = []
+          for day in days:
+              count = len(list(scenarios(day)))
+              if not 4 <= count <= 10 or render(day, data) != render(day, data):
+                  raise ValueError(f'Inconsistent drill for {day}')
+              counts.append(count)
+          print(f'Verified {len(days)} days and {sum(counts)} cases, range {min(counts)} to {max(counts)}')
+          PY
+          fi
+          python3 daily_drill.py "$DAY" > "$RUNNER_TEMP/drill.md"
+          cat "$RUNNER_TEMP/drill.md" >> "$GITHUB_STEP_SUMMARY"
+          if ! cmp -s "$RUNNER_TEMP/drill.md" DAILY-DRILL.md; then
+            echo "drill=$(base64 -w0 "$RUNNER_TEMP/drill.md")" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: verify
+    if: needs.verify.outputs.drill != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Publish only the verified exercise
+        shell: bash
+        env:
+          DAY: ${{ needs.verify.outputs.day }}
+          DRILL: ${{ needs.verify.outputs.drill }}
+          GIT_AUTHOR_NAME: ${{ github.repository_owner }}
+          GIT_AUTHOR_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
+          GIT_COMMITTER_NAME: 'github-actions[bot]'
+          GIT_COMMITTER_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com'
+        run: |
+          set -euo pipefail
+          [[ "$DAY" == "$(date +%F)" && ! -L DAILY-DRILL.md ]]
+          printf '%s' "$DRILL" | base64 --decode > DAILY-DRILL.md
+          grep -Fxq "# SOC triage drill · $DAY" DAILY-DRILL.md
+          git add -- DAILY-DRILL.md
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish automated SOC drill for $DAY" \
+            -m "Generated and tested by GitHub Actions. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          git push origin HEAD:main
+
+  retire:
+    needs: verify
+    if: needs.verify.outputs.expired == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Disable this schedule once the year is complete
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/daily-soc-drill.yml/disable"
