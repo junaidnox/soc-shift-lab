@@ -23,7 +23,7 @@ python3 shift.py --out out
 python3 -m unittest -v
 ~~~
 
-On Windows, replace `python3` with `py -3`. The first command prints the shift summary and creates four reports in `out/`. The second runs 21 tests, including mismatched asset IDs, partial agent snapshots, rejected traffic, timestamp boundaries and conflicting duplicate alerts.
+On Windows, replace `python3` with `py -3`. The first command prints the shift summary and creates four reports in `out/`. The second runs the test suite, covering mismatched asset IDs, partial agent snapshots, rejected traffic, timestamp boundaries and conflicting duplicate alerts.
 
 | Report | What to check |
 |---|---|
@@ -31,6 +31,24 @@ On Windows, replace `python3` with `py -3`. The first command prints the shift s
 | [tickets.csv](tickets.csv) | One P1 escalation, two P2 investigations and one P3 review |
 | [summary.json](summary.json) | Machine-readable observations and the complete decision queue |
 | [overview.svg](overview.svg) | Severity distribution and agent health, generated from the same result |
+
+## Try a triage case offline
+
+[The exercise generator](daily_drill.py) varies the host, file timing, network verdict, indicator and agent heartbeat. It produces 4–10 synthetic cases per date. The original logs stay unchanged.
+
+~~~bash
+python3 daily_drill.py --practice 1
+python3 daily_drill.py 2026-12-30 --practice 5
+python3 daily_drill.py 2026-12-30 > drill.md
+~~~
+
+The first command uses today's date in Pakistan. The second replays a specific case. The third writes the full exercise with a collapsible answer key.
+
+Before the key appears in practice mode, explain your flow priority, decide whether the agent needs a separate ticket and name the record you would check next. Compare your reasoning with the lab rules. The program neither grades free text nor saves your responses.
+
+For a case note, record the date, case number, decisive evidence, one conclusion the evidence cannot support and the next check. Keep the original decision if you revise it after seeing the key.
+
+The generator and its [tests](test_daily_drill.py) were developed with AI assistance. The [optional workflow](.github/workflows/daily-soc-drill.yml) publishes exercises under the GitHub Actions bot account when enabled. Generating a case records no analyst activity.
 
 ## Lab design
 
